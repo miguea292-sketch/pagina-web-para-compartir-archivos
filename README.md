@@ -47,3 +47,17 @@ Todos los archivos se guardan en la carpeta `subidas/` dentro del proyecto. Para
 - La contraseña viaja sin cifrar (HTTP). Úsala solo en una red de confianza, como la red de la oficina o tu red doméstica.
 - Si necesitas acceso desde Internet, colócala detrás de un proxy con HTTPS (por ejemplo Nginx o Caddy) o usa un servicio de almacenamiento compartido.
 - No hay cuentas de usuario: todos los que tienen la contraseña pueden ver, descargar y eliminar cualquier archivo.
+
+## Publicarla en Internet (Render)
+
+1. Sube este repositorio a GitHub (ya está hecho).
+2. En https://render.com, crea un servicio con **New > Blueprint** y elige este repositorio. Render leerá `render.yaml`.
+3. En el panel del servicio, define la variable `CLAVE` con la contraseña que compartirás con tu equipo.
+4. Render te dará una dirección `https://...onrender.com`. Esa es la dirección que compartes con tus compañeros.
+
+Notas:
+- Los discos persistentes de Render requieren un plan de pago. Sin disco, los archivos se pierden al reiniciar el servicio.
+- En producción el servidor no arranca si `CLAVE` no está definida.
+- Render ofrece HTTPS automáticamente.
+
+También incluye un `Dockerfile` por si prefieres otro servicio de contenedores (Railway, Fly.io, un VPS propio). Guarda los archivos en `/data`, así que monta un volumen ahí.

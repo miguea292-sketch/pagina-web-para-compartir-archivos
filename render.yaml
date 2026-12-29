@@ -1,0 +1,23 @@
+# Configuración para Render (https://render.com).
+# Crea el servicio desde "New > Blueprint" apuntando a este repositorio.
+services:
+  - type: web
+    name: compartir-archivos
+    runtime: node
+    plan: starter            # Los discos persistentes requieren un plan de pago
+    buildCommand: echo "Sin dependencias que instalar"
+    startCommand: node server.js
+    healthCheckPath: /api/estado
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data/archivos
+      - key: CLAVE            # Pon la contraseña en el panel de Render; no la escribas aquí
+        sync: false
+      - key: MAX_MB
+        value: "500"
+    disk:
+      name: archivos
+      mountPath: /var/data
+      sizeGB: 10

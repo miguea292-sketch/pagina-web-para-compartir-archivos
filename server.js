@@ -6,6 +6,8 @@
 //   HOST     Dirección de escucha (por defecto 0.0.0.0, accesible en la red local)
 //   CLAVE    Contraseña compartida. Si no se define, la página no pide acceso.
 //   MAX_MB   Tamaño máximo por archivo en MB (por defecto 500)
+//   DATA_DIR Carpeta donde se guardan los archivos (por defecto ./subidas)
+//   NODE_ENV Si es "production", exige que CLAVE esté definida
 
 const http = require('http');
 const fs = require('fs');
@@ -19,7 +21,13 @@ const CLAVE = process.env.CLAVE || '';
 const MAX_MB = Number(process.env.MAX_MB) || 500;
 const MAX_BYTES = MAX_MB * 1024 * 1024;
 
-const DIR_SUBIDAS = path.join(__dirname, 'subidas');
+// DATA_DIR permite guardar los archivos en un disco persistente (por ejemplo en Render).
+const DIR_SUBIDAS = process.env.DATA_DIR || path.join(__dirname, 'subidas');
+
+if (process.env.NODE_ENV === 'production' && !CLAVE) {
+  console.error('En producción es obligatorio definir la variable CLAVE. Servidor detenido.');
+  process.exit(1);
+}
 const DIR_PUBLIC = path.join(__dirname, 'public');
 const TOKEN = CLAVE ? crypto.createHash('sha256').update(CLAVE).digest('hex') : '';
 
