@@ -50,6 +50,8 @@ Todos los archivos se guardan en la carpeta `subidas/` dentro del proyecto. Para
 
 ## Versión en Internet (GitHub Pages + Supabase)
 
+Enlace: https://miguea292-sketch.github.io/pagina-web-para-compartir-archivos/
+
 - `docs/index.html`: la página, publicada con GitHub Pages.
 - `supabase/functions/compartir-archivos`: la API. Comprueba la contraseña y firma los enlaces de subida y descarga.
 - `supabase/migrations`: el espacio privado para archivos y el registro de intentos fallidos.
