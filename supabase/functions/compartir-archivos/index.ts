@@ -1,5 +1,5 @@
 // API de "Compartir archivos". Autenticación propia: contraseña compartida
-// (secreto COMPARTIR_CLAVE) y sesión firmada en la cabecera x-sesion.
+// (solo se guarda su hash, en compartir_config) y sesión firmada en x-sesion.
 // Los archivos viajan directo a Storage con enlaces firmados de corta duración.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -9,7 +9,6 @@ const DIAS_SESION = 30;
 const MAX_INTENTOS = 10; // por IP cada 15 minutos
 const MAX_INTENTOS_TOTAL = 100; // entre todas las IP, por si el atacante las va rotando
 
-const CLAVE = Deno.env.get("COMPARTIR_CLAVE") ?? "";
 const LLAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
   JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default;
 const db = createClient(Deno.env.get("SUPABASE_URL")!, LLAVE, {
@@ -35,9 +34,9 @@ const aHex = (b: ArrayBuffer) =>
   [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 
 // La firma depende de la contraseña: al cambiarla se cierran todas las sesiones.
-async function firmar(texto: string) {
+async function firmar(texto: string, huella: string) {
   const k = await crypto.subtle.importKey(
-    "raw", enc.encode(LLAVE + "\n" + CLAVE), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    "raw", enc.encode(LLAVE + "\n" + huella), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
   );
   return aHex(await crypto.subtle.sign("HMAC", k, enc.encode(texto)));
 }
@@ -49,10 +48,20 @@ function iguales(a: string, b: string) {
   return d === 0;
 }
 
-async function sesionValida(req: Request) {
+async function derivar(clave: string, sal: string) {
+  const k = await crypto.subtle.importKey("raw", enc.encode(clave), "PBKDF2", false, ["deriveBits"]);
+  const salt = Uint8Array.from(sal.match(/../g)!, (h) => parseInt(h, 16));
+  return aHex(await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: 100_000 }, k, 256,
+  ));
+}
+
+type Config = { clave_sal: string; clave_hash: string };
+
+async function sesionValida(req: Request, cfg: Config) {
   const [vence, firma] = (req.headers.get("x-sesion") ?? "").split(".");
   if (!vence || !firma || !(Number(vence) > Date.now())) return false;
-  return iguales(firma, await firmar("sesion:" + vence));
+  return iguales(firma, await firmar("sesion:" + vence, cfg.clave_hash));
 }
 
 // Storage no admite tildes ni ñ en las rutas: el nombre se guarda en base64url.
@@ -66,7 +75,7 @@ const decodificar = (s: string) =>
 const ID_VALIDO = /^[0-9a-f-]{36}\.[A-Za-z0-9_-]+$/;
 const nombreDe = (id: string) => decodificar(id.slice(37));
 
-async function login(req: Request) {
+async function login(req: Request, cfg: Config) {
   const ip = (req.headers.get("x-forwarded-for") ?? "?").split(",")[0].trim();
   const desde = new Date(Date.now() - 15 * 60_000).toISOString();
   const contar = () =>
@@ -77,13 +86,13 @@ async function login(req: Request) {
     return json(429, { error: "Demasiados intentos. Espera 15 minutos." });
   }
   const { clave } = await req.json().catch(() => ({}));
-  if (!iguales(await firmar("clave:" + String(clave ?? "")), await firmar("clave:" + CLAVE))) {
+  if (!iguales(await derivar(String(clave ?? "").trim().slice(0, 200), cfg.clave_sal), cfg.clave_hash)) {
     await db.from("compartir_intentos").delete().lt("fecha", desde);
     await db.from("compartir_intentos").insert({ ip });
     return json(401, { error: "Contraseña incorrecta" });
   }
   const vence = String(Date.now() + DIAS_SESION * 86_400_000);
-  return json(200, { sesion: vence + "." + await firmar("sesion:" + vence) });
+  return json(200, { sesion: vence + "." + await firmar("sesion:" + vence, cfg.clave_hash) });
 }
 
 async function listar() {
@@ -132,11 +141,12 @@ Deno.serve(async (req) => {
   try {
     const url = new URL(req.url);
     const accion = req.method + " " + url.pathname.split("/").pop();
-    if (CLAVE.length < 10) {
-      return json(503, { error: "Falta configurar COMPARTIR_CLAVE (mínimo 10 caracteres)" });
-    }
-    if (accion === "POST login") return await login(req);
-    if (!await sesionValida(req)) return json(401, { error: "Se requiere contraseña" });
+    const { data: cfg, error } = await db.from("compartir_config")
+      .select("clave_sal, clave_hash").maybeSingle();
+    if (error) throw error;
+    if (!cfg) return json(503, { error: "Falta configurar la contraseña" });
+    if (accion === "POST login") return await login(req, cfg);
+    if (!await sesionValida(req, cfg)) return json(401, { error: "Se requiere contraseña" });
     if (accion === "GET archivos") return await listar();
     if (accion === "POST subir") return await subir(req);
     const id = url.searchParams.get("id") ?? "";

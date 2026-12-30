@@ -56,10 +56,10 @@ Todos los archivos se guardan en la carpeta `subidas/` dentro del proyecto. Para
 
 Puesta en marcha:
 
-1. En Supabase, **Edge Functions > Secrets**, define `COMPARTIR_CLAVE` (mínimo 10 caracteres).
+1. En la tabla `compartir_config` de Supabase, guarda la sal y el hash PBKDF2 de la contraseña (nunca la contraseña).
 2. En GitHub, **Settings > Pages**, elige la rama `main` y la carpeta `/docs`.
 
-Límite: 50 MB por archivo. Al cambiar `COMPARTIR_CLAVE` se cierran todas las sesiones abiertas.
+Límite: 50 MB por archivo. Al cambiar la contraseña se cierran todas las sesiones abiertas.
 
 ## Alternativa: Render
 
