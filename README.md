@@ -48,7 +48,20 @@ Todos los archivos se guardan en la carpeta `subidas/` dentro del proyecto. Para
 - Si necesitas acceso desde Internet, colócala detrás de un proxy con HTTPS (por ejemplo Nginx o Caddy) o usa un servicio de almacenamiento compartido.
 - No hay cuentas de usuario: todos los que tienen la contraseña pueden ver, descargar y eliminar cualquier archivo.
 
-## Publicarla en Internet (Render)
+## Versión en Internet (GitHub Pages + Supabase)
+
+- `docs/index.html`: la página, publicada con GitHub Pages.
+- `supabase/functions/compartir-archivos`: la API. Comprueba la contraseña y firma los enlaces de subida y descarga.
+- `supabase/migrations`: el espacio privado para archivos y el registro de intentos fallidos.
+
+Puesta en marcha:
+
+1. En Supabase, **Edge Functions > Secrets**, define `COMPARTIR_CLAVE` (mínimo 10 caracteres).
+2. En GitHub, **Settings > Pages**, elige la rama `main` y la carpeta `/docs`.
+
+Límite: 50 MB por archivo. Al cambiar `COMPARTIR_CLAVE` se cierran todas las sesiones abiertas.
+
+## Alternativa: Render
 
 1. Sube este repositorio a GitHub (ya está hecho).
 2. En https://render.com, crea un servicio con **New > Blueprint** y elige este repositorio. Render leerá `render.yaml`.
