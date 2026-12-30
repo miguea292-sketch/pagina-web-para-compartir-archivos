@@ -3,164 +3,250 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compartir archivos</title>
+<title>DOCALSA · Archivos compartidos</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#111827">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='9' fill='%23F59E0B'/><text x='18' y='25' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='20' fill='%23111827'>D</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Paleta y piezas del Organigrama de Proyectos de DOCALSA */
   :root {
-    --fondo: #f5f6f8; --tarjeta: #ffffff; --texto: #1f2937; --suave: #6b7280;
-    --borde: #e5e7eb; --acento: #2563eb; --acento-h: #1d4ed8; --peligro: #dc2626;
+    color-scheme: dark;
+    --fondo: #111827; --panel: #1F2937; --tarjeta: #273549; --hundido: #0B1220; --borde: #374151;
+    --texto: #F3F4F6; --suave: #9CA3AF; --ambar: #F59E0B; --azul: #3B82F6; --azul-texto: #7DB0FB;
+    --verde: #22C55E; --rojo: #EF4444; --rojo-texto: #F98080;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         background: var(--fondo); color: var(--texto); }
-  header { background: var(--tarjeta); border-bottom: 1px solid var(--borde); padding: 16px 24px;
-           display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  header h1 { font-size: 20px; margin: 0; }
-  main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
-  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px;
-             padding: 20px; margin-bottom: 20px; }
-  .zona { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 36px 16px; text-align: center;
-          cursor: pointer; transition: all .15s; color: var(--suave); }
-  .zona:hover, .zona.activa { border-color: var(--acento); background: #eff6ff; color: var(--acento); }
-  .zona strong { color: var(--texto); }
-  .zona.activa strong { color: var(--acento); }
-  input[type=file] { display: none; }
-  button { font: inherit; cursor: pointer; border: 1px solid var(--borde); background: var(--tarjeta);
-           color: var(--texto); padding: 7px 12px; border-radius: 8px; }
-  button:hover { background: #f3f4f6; }
-  button.primario { background: var(--acento); color: #fff; border-color: var(--acento); }
-  button.primario:hover { background: var(--acento-h); }
-  button.peligro:hover { color: var(--peligro); border-color: var(--peligro); }
-  input[type=search], input[type=password] { font: inherit; padding: 8px 12px; border: 1px solid var(--borde);
-           border-radius: 8px; width: 100%; }
-  .barra { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
-  .barra input[type=search] { flex: 1; min-width: 180px; }
-  .subida { margin-top: 12px; font-size: 14px; }
-  .subida .fila { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-  .progreso { height: 6px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
-  .progreso div { height: 100%; background: var(--acento); width: 0; transition: width .1s; }
-  .error { color: var(--peligro); }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--borde); font-size: 14px; }
-  th { color: var(--suave); font-weight: 600; font-size: 13px; }
-  td.nombre { word-break: break-all; font-weight: 500; }
-  td.acciones { text-align: right; white-space: nowrap; }
-  td.acciones button { margin-left: 6px; }
-  .vacio { text-align: center; color: var(--suave); padding: 32px 0; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; min-height: 100vh; background: var(--fondo); color: var(--texto);
+         font: 15px/1.5 'IBM Plex Sans', system-ui, sans-serif; }
   .oculto { display: none !important; }
-  .login { max-width: 360px; margin: 60px auto; }
-  .login form { display: flex; flex-direction: column; gap: 12px; }
-  .msg-login { color: var(--peligro); font-size: 14px; min-height: 18px; }
-  @media (max-width: 600px) {
-    th:nth-child(3), td:nth-child(3) { display: none; }
+  h1, h2, p { margin: 0; }
+  svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--ambar); outline-offset: 2px; }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;
+           padding: 8px 16px; border: 1px solid var(--borde); border-radius: 8px; background: transparent;
+           font-weight: 600; cursor: pointer; transition: filter .15s, background .15s, transform .1s; }
+  button:hover { background: var(--tarjeta); }
+  button:active { transform: scale(.97); }
+  button.primario { background: var(--ambar); border-color: var(--ambar); color: #111827; font-weight: 700; }
+  button.primario:hover { filter: brightness(1.1); }
+  button.rojo { background: #DC2626; border-color: #DC2626; color: #fff; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .campo { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px;
+           background: var(--hundido); border: 1px solid var(--borde); border-radius: 8px; color: var(--suave); }
+  .campo:focus-within { border-color: var(--ambar); }
+  .campo input { flex: 1; width: 100%; padding: 9px 0; border: 0; outline: 0; background: none;
+                 color: var(--texto); font-size: 16px; }
+  select { min-height: 42px; padding: 0 10px; background: var(--hundido); border: 1px solid var(--borde); border-radius: 8px; }
+
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .logo { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 9px;
+          background: var(--ambar); color: #111827; font-weight: 700; font-size: 18px; }
+  .marca b { display: block; font: 600 12px/1.3 var(--mono); letter-spacing: 2px; color: var(--ambar); }
+  .marca h1 { font-size: 17px; line-height: 1.3; font-weight: 700; }
+
+  /* Acceso */
+  #pantallaLogin { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  #pantallaLogin form { width: 100%; max-width: 380px; padding: 32px; display: grid; gap: 12px;
+          background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  #pantallaLogin .marca { margin-bottom: 12px; }
+  label { font: 13px var(--mono); color: var(--suave); }
+  #msgLogin { min-height: 20px; font-size: 14px; color: var(--rojo-texto); }
+
+  /* Principal */
+  header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--borde); }
+  header > div { max-width: 1080px; margin: auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  main { max-width: 1080px; margin: auto; padding: 24px 20px 64px; display: grid; gap: 20px; }
+  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .cifra { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--tarjeta);
+           border: 1px solid var(--borde); border-radius: 12px; }
+  .cifra i { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px;
+             color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .cifra strong { display: block; font-size: 21px; line-height: 1.15; }
+  .cifra span { font-size: 13px; color: var(--suave); }
+
+  .zona { display: grid; justify-items: center; gap: 4px; padding: 30px 16px; text-align: center; cursor: pointer;
+          background: var(--panel); border: 2px dashed #4B5563; border-radius: 12px; transition: border-color .15s, background .15s; }
+  .zona:hover, .zona.activa { border-color: var(--ambar); background: #2A2F36; }
+  .zona svg { width: 30px; height: 30px; margin-bottom: 6px; color: var(--ambar); }
+  .zona b { font-size: 16px; }
+  .zona span, .zona small { font-size: 13px; color: var(--suave); }
+
+  .panel { padding: 18px; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; }
+  #subidas { display: grid; gap: 12px; }
+  .subida div:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .subida span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .subida span:last-child { flex: none; font-family: var(--mono); font-size: 13px; color: var(--suave); }
+  .riel { height: 6px; margin-top: 6px; overflow: hidden; background: var(--hundido); border-radius: 3px; }
+  .riel i { display: block; width: 0; height: 100%; background: var(--ambar); transition: width .15s; }
+  .subida.ok i { background: var(--verde); } .subida.ok span:last-child { color: var(--verde); }
+  .subida.mal i { background: var(--rojo); } .subida.mal span:last-child { color: var(--rojo-texto); flex: 0 1 auto; }
+
+  .barra { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .barra .campo { flex: 1 1 240px; }
+  #lista { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  #lista li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--hundido);
+              border: 1px solid var(--borde); border-radius: 8px; transition: border-color .15s; }
+  #lista li:hover { border-color: var(--azul); }
+  .ext { display: grid; place-items: center; width: 44px; height: 40px; flex: none; border-radius: 7px; font: 600 12px var(--mono);
+         color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+  .datos { flex: 1; }
+  .nombre { overflow-wrap: anywhere; font-weight: 500; line-height: 1.35; }
+  .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--suave); }
+  .icono { width: 42px; padding: 0; flex: none; border-color: transparent; color: var(--suave); }
+  .icono.bajar { color: var(--azul-texto); }
+  .icono.borrar:hover { color: var(--rojo-texto); }
+  #vacio { padding: 32px 12px; text-align: center; color: var(--suave); }
+
+  dialog { width: min(400px, calc(100vw - 32px)); padding: 24px; background: var(--panel); color: var(--texto);
+           border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  dialog::backdrop { background: rgba(8,10,14,.65); backdrop-filter: blur(3px); }
+  dialog h2 { font-size: 17px; margin-bottom: 8px; }
+  dialog p { color: var(--suave); overflow-wrap: anywhere; }
+  dialog div { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  #aviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10; width: max-content;
+           max-width: calc(100vw - 32px); padding: 12px 18px; background: var(--tarjeta); border: 1px solid var(--c, var(--verde));
+           border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4); overflow-wrap: anywhere; }
+
+  @media (max-width: 640px) {
+    main { padding: 16px 14px 56px; gap: 14px; }
+    header > div { padding: 10px 14px; }
+    .cifras { gap: 8px; }
+    .cifra { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+    .cifra i { width: 32px; height: 32px; }
+    .cifra strong { font-size: 18px; }
+    .barra .campo { flex-basis: 100%; }
+    .barra select, .barra button { flex: 1; }
+    #salir span { display: none; }
+    #lista li { gap: 10px; padding: 10px 6px 10px 10px; }
+    .panel { padding: 14px; }
+    .icono { margin-left: -8px; }
   }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Compartir archivos</h1>
-  <span id="contador" class="suave" style="color:var(--suave);font-size:14px"></span>
-</header>
-
-<!-- Pantalla de contraseña  -->
-<section id="pantallaLogin" class="login oculto">
-  <div class="tarjeta">
-    <h2 style="margin-top:0;font-size:18px">Acceso</h2>
-    <form id="formLogin">
-      <input type="password" id="clave" placeholder="Contraseña compartida" autocomplete="current-password" required>
-      <button class="primario" type="submit">Entrar</button>
-      <div id="msgLogin" class="msg-login"></div>
-    </form>
-  </div>
+<section id="pantallaLogin" class="oculto">
+  <form id="formLogin">
+    <div class="marca"><div class="logo">D</div><div><b>DOCALSA</b><h1>Archivos compartidos</h1></div></div>
+    <label for="clave">Contraseña del equipo</label>
+    <div class="campo">
+      <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+      <input type="password" id="clave" autocomplete="current-password" required>
+    </div>
+    <div id="msgLogin" role="alert"></div>
+    <button class="primario" type="submit">Entrar</button>
+  </form>
 </section>
 
-<main id="pantallaPrincipal" class="oculto">
-  <div class="tarjeta">
-    <div id="zona" class="zona" tabindex="0" role="button" aria-label="Seleccionar archivos para subir">
-      <strong>Arrastra archivos aquí</strong> o haz clic para elegirlos
-      <div style="font-size:13px;margin-top:6px" id="limite"></div>
-    </div>
-    <input type="file" id="selector" multiple>
-    <div id="subidas" class="subida"></div>
-  </div>
+<div id="pantallaPrincipal" class="oculto">
+  <header><div>
+    <div class="marca"><div class="logo">D</div><div><b>DOCALSA</b><h1>Archivos compartidos</h1></div></div>
+    <button id="salir" type="button" aria-label="Salir">
+      <svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 00-2 2v12a2 2 0 002 2h3"/><path d="M15 16l5-4-5-4M20 12H9"/></svg><span>Salir</span>
+    </button>
+  </div></header>
 
-  <div class="tarjeta">
-    <div class="barra">
-      <input type="search" id="buscar" placeholder="Buscar archivo por nombre...">
-      <button id="refrescar" type="button">Actualizar</button>
+  <main>
+    <section class="cifras" aria-label="Resumen">
+      <div class="cifra" style="--c:var(--azul)"><i><svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 014.5 6h4l1.5 2h9a1.5 1.5 0 011.5 1.5l-1.5 8a1.5 1.5 0 01-1.5 1.5H5.3a1.5 1.5 0 01-1.5-1.3z"/></svg></i><div><strong id="nArchivos">–</strong><span>Archivos</span></div></div>
+      <div class="cifra" style="--c:var(--verde)"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><div><strong id="nHoy">–</strong><span>Subidos hoy</span></div></div>
+      <div class="cifra" style="--c:var(--ambar)"><i><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></i><div><strong id="nEspacio">–</strong><span>Espacio usado</span></div></div>
+    </section>
+
+    <div id="zona" class="zona" tabindex="0" role="button">
+      <svg viewBox="0 0 24 24"><path d="M12 15.5v-11M7 9l5-5 5 5M5 19.5h14"/></svg>
+      <b>Arrastra archivos aquí</b>
+      <span>o pulsa para elegirlos</span>
+      <small>Hasta 50 MB por archivo</small>
     </div>
-    <table>
-      <thead>
-        <tr><th>Nombre</th><th>Tamaño</th><th>Subido</th><th></th></tr>
-      </thead>
-      <tbody id="lista"></tbody>
-    </table>
-    <div id="vacio" class="vacio oculto">Todavía no hay archivos compartidos.</div>
-  </div>
-</main>
+    <input type="file" id="selector" class="oculto" multiple>
+
+    <section id="subidas" class="panel oculto" aria-live="polite"></section>
+
+    <section class="panel">
+      <div class="barra">
+        <div class="campo">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19 19l-3.8-3.8"/></svg>
+          <input type="search" id="buscar" placeholder="Buscar por nombre" aria-label="Buscar por nombre">
+        </div>
+        <select id="orden" aria-label="Ordenar">
+          <option value="fecha">Más recientes</option>
+          <option value="nombre">Nombre</option>
+          <option value="tamano">Más grandes</option>
+        </select>
+        <button id="refrescar" type="button">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14.5-4.5M4 13a8 8 0 0014.5 4.5"/><path d="M20 4v7h-7M4 20v-7h7"/></svg>Actualizar
+        </button>
+      </div>
+      <ul id="lista"></ul>
+      <div id="vacio">Cargando archivos…</div>
+    </section>
+  </main>
+</div>
+
+<dialog id="confirmar">
+  <h2>¿Eliminar este archivo?</h2>
+  <p id="confirmarNombre"></p>
+  <p>Se borrará para todo el equipo y no se puede recuperar.</p>
+  <div><button id="noBorrar" type="button">Cancelar</button><button id="siBorrar" class="rojo" type="button">Eliminar</button></div>
+</dialog>
+<div id="aviso" class="oculto" role="status"></div>
 
 <script>
 const API = 'https://dwunvbpggxvackigbhrk.supabase.co/functions/v1/compartir-archivos/';
 const LIMITE_MB = 50;
-
-function leerSesion() { try { return localStorage.getItem('sesion') || ''; } catch (_) { return sesionMemoria; } }
-function guardarSesion(s) { sesionMemoria = s; try { localStorage.setItem('sesion', s); } catch (_) {} }
-let sesionMemoria = '';
+const $ = (id) => document.getElementById(id);
 let todos = [];
 
-const $ = (id) => document.getElementById(id);
+// ---------- sesión ----------
 
-function formatearTamano(bytes) {
-  if (bytes < 1024) return bytes + ' B';
-  const unidades = ['KB', 'MB', 'GB', 'TB'];
-  let valor = bytes / 1024, i = 0;
-  while (valor >= 1024 && i < unidades.length - 1) { valor /= 1024; i++; }
-  return valor.toFixed(valor < 10 ? 1 : 0) + ' ' + unidades[i];
-}
-
-function formatearFecha(iso) {
-  return new Date(iso).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
-}
+let sesionMemoria = '';
+function leerSesion() { try { return localStorage.getItem('sesion') || ''; } catch (_) { return sesionMemoria; } }
+function guardarSesion(s) { sesionMemoria = s; try { localStorage.setItem('sesion', s); } catch (_) {} }
 
 async function api(ruta, opciones = {}) {
   opciones.headers = { ...opciones.headers, 'x-sesion': leerSesion() };
-  const res = await fetch(API + ruta, opciones);
+  let res;
+  try { res = await fetch(API + ruta, opciones); } catch (_) { throw new Error('Sin conexión. Revisa tu Internet.'); }
   let datos = null;
   try { datos = await res.json(); } catch (_) {}
   if (!res.ok) {
-    const err = new Error((datos && datos.error) || 'Error en el servidor');
-    err.codigo = res.status;
-    throw err;
+    if (res.status === 401 && ruta !== 'login') pedirClave();
+    throw new Error((datos && datos.error) || 'Error en el servidor');
   }
   return datos;
 }
 
-// ---------- acceso ----------
-
 function pedirClave() {
   guardarSesion('');
-  $('contador').textContent = '';
+  todos = [];
+  if ($('confirmar').open) $('confirmar').close();
+  $('subidas').textContent = '';
+  $('subidas').classList.add('oculto');
   $('pantallaPrincipal').classList.add('oculto');
   $('pantallaLogin').classList.remove('oculto');
   $('clave').focus();
 }
 
-function iniciar() {
-  if (leerSesion()) mostrarPrincipal(); else pedirClave();
-}
-
 function mostrarPrincipal() {
   $('pantallaLogin').classList.add('oculto');
   $('pantallaPrincipal').classList.remove('oculto');
-  $('limite').textContent = 'Tamaño máximo por archivo: ' + LIMITE_MB + ' MB';
   cargarLista();
 }
 
 $('formLogin').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const boton = e.submitter || $('formLogin').querySelector('button');
   $('msgLogin').textContent = '';
+  boton.disabled = true;
   try {
     const { sesion } = await api('login', {
       method: 'POST',
@@ -173,85 +259,164 @@ $('formLogin').addEventListener('submit', async (e) => {
   } catch (err) {
     $('msgLogin').textContent = err.message;
   }
+  boton.disabled = false;
 });
+$('salir').addEventListener('click', pedirClave);
+
+// ---------- avisos ----------
+
+let relojAviso;
+function avisar(texto, mal) {
+  $('aviso').textContent = texto;
+  $('aviso').style.setProperty('--c', mal ? 'var(--rojo)' : 'var(--verde)');
+  $('aviso').classList.remove('oculto');
+  clearTimeout(relojAviso);
+  relojAviso = setTimeout(() => $('aviso').classList.add('oculto'), 4000);
+}
 
 // ---------- listado ----------
+
+function formatearTamano(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  const unidades = ['KB', 'MB', 'GB'];
+  let valor = bytes / 1024, i = 0;
+  while (valor >= 1024 && i < unidades.length - 1) { valor /= 1024; i++; }
+  return valor.toFixed(valor < 10 ? 1 : 0) + ' ' + unidades[i];
+}
+
+const esHoy = (iso) => new Date(iso).toDateString() === new Date().toDateString();
+
+function formatearFecha(iso) {
+  const d = new Date(iso);
+  const hora = d.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
+  if (esHoy(iso)) return 'Hoy, ' + hora;
+  const formato = { day: '2-digit', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) formato.year = 'numeric';
+  return d.toLocaleDateString('es-DO', formato) + ', ' + hora;
+}
+
+const COLORES = [
+  [/^pdf$/, '#F98080'],
+  [/^(xls[xmb]?|csv|ods)$/, '#4ADE80'],
+  [/^(docx?|odt|rtf|txt|md)$/, '#7DB0FB'],
+  [/^(pptx?|odp)$/, '#FB923C'],
+  [/^(jpe?g|png|gif|webp|svg|heic|bmp|mp4|mov|avi)$/, '#C4A5FD'],
+  [/^(dwg|dxf|step|stp|stl|sld\w+|iges|igs|skp|3mf)$/, '#F5B041'],
+];
+
+function crear(etiqueta, clase, texto) {
+  const e = document.createElement(etiqueta);
+  if (clase) e.className = clase;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+function botonIcono(clase, trazo, titulo, alPulsar) {
+  const b = crear('button', 'icono ' + clase);
+  b.type = 'button';
+  b.title = titulo;
+  b.setAttribute('aria-label', titulo);
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + trazo + '"/></svg>';
+  b.addEventListener('click', alPulsar);
+  return b;
+}
 
 async function cargarLista() {
   try {
     todos = await api('archivos');
+    pintarLista();
   } catch (err) {
-    if (err.codigo === 401) return pedirClave();
-    alert('No se pudo cargar la lista: ' + err.message);
-    return;
+    if (!todos.length) $('vacio').textContent = 'No se pudo cargar la lista.';
+    if (leerSesion()) avisar(err.message, true);
   }
-  pintarLista();
 }
 
 function pintarLista() {
+  $('nArchivos').textContent = todos.length;
+  $('nHoy').textContent = todos.filter((a) => esHoy(a.fecha)).length;
+  $('nEspacio').textContent = formatearTamano(todos.reduce((t, a) => t + a.tamano, 0));
+
   const texto = $('buscar').value.trim().toLowerCase();
-  const filtrados = todos.filter((a) => a.nombre.toLowerCase().includes(texto));
-  const cuerpo = $('lista');
-  cuerpo.textContent = '';
+  const orden = {
+    fecha: (a, b) => b.fecha.localeCompare(a.fecha),
+    nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }),
+    tamano: (a, b) => b.tamano - a.tamano,
+  }[$('orden').value];
+  const visibles = todos.filter((a) => a.nombre.toLowerCase().includes(texto)).sort(orden);
 
-  filtrados.forEach((a) => {
-    const tr = document.createElement('tr');
+  $('lista').replaceChildren(...visibles.map((a) => {
+    const li = crear('li');
+    const punto = a.nombre.lastIndexOf('.');
+    const ext = punto > 0 ? a.nombre.slice(punto + 1).toLowerCase() : '';
+    const chip = crear('span', 'ext', ext && ext.length < 6 ? ext.slice(0, 4).toUpperCase() : '•');
+    chip.style.setProperty('--c', (COLORES.find(([r]) => r.test(ext)) || [0, '#9CA3AF'])[1]);
+    const datos = crear('div', 'datos');
+    const meta = crear('div', 'meta');
+    meta.append(crear('span', '', formatearTamano(a.tamano)), crear('span', '', formatearFecha(a.fecha)));
+    datos.append(crear('div', 'nombre', a.nombre), meta);
+    li.append(chip, datos,
+      botonIcono('bajar', 'M12 4v11M7 10.5l5 5 5-5M5 19.5h14', 'Descargar ' + a.nombre, () => descargar(a)),
+      botonIcono('borrar', 'M4.5 7h15M9 7V5a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 5v2M6.5 7l1 12A1.5 1.5 0 009 20.4h6a1.5 1.5 0 001.5-1.4l1-12M10 10.5v6M14 10.5v6', 'Eliminar ' + a.nombre, () => pedirBorrado(a)));
+    return li;
+  }));
 
-    const tdNombre = document.createElement('td');
-    tdNombre.className = 'nombre';
-    tdNombre.textContent = a.nombre;
-
-    const tdTam = document.createElement('td');
-    tdTam.textContent = formatearTamano(a.tamano);
-
-    const tdFecha = document.createElement('td');
-    tdFecha.textContent = formatearFecha(a.fecha);
-
-    const tdAcc = document.createElement('td');
-    tdAcc.className = 'acciones';
-
-    const descargar = document.createElement('button');
-    descargar.textContent = 'Descargar';
-    descargar.addEventListener('click', async () => {
-      try {
-        const { url } = await api('descargar?id=' + encodeURIComponent(a.id));
-        window.location.href = url;
-      } catch (err) {
-        alert('No se pudo descargar: ' + err.message);
-      }
-    });
-
-    const borrar = document.createElement('button');
-    borrar.textContent = 'Eliminar';
-    borrar.className = 'peligro';
-    borrar.addEventListener('click', () => eliminar(a));
-
-    tdAcc.append(descargar, borrar);
-    tr.append(tdNombre, tdTam, tdFecha, tdAcc);
-    cuerpo.appendChild(tr);
-  });
-
-  $('vacio').classList.toggle('oculto', filtrados.length > 0);
-  $('vacio').textContent = todos.length === 0
-    ? 'Todavía no hay archivos compartidos.'
-    : 'Ningún archivo coincide con la búsqueda.';
-  $('contador').textContent = todos.length + (todos.length === 1 ? ' archivo' : ' archivos');
+  $('vacio').classList.toggle('oculto', visibles.length > 0);
+  $('vacio').textContent = todos.length
+    ? 'Ningún archivo coincide con la búsqueda.'
+    : 'Todavía no hay archivos. Sube el primero desde el recuadro de arriba.';
 }
 
-async function eliminar({ id, nombre }) {
-  if (!confirm('¿Eliminar "' + nombre + '"? Esta acción no se puede deshacer.')) return;
+async function descargar(a) {
   try {
-    await api('archivos?id=' + encodeURIComponent(id), { method: 'DELETE' });
-    cargarLista();
+    const { url } = await api('descargar?id=' + encodeURIComponent(a.id));
+    window.location.href = url;
   } catch (err) {
-    alert('No se pudo eliminar: ' + err.message);
+    avisar('No se pudo descargar: ' + err.message, true);
   }
 }
 
+let porBorrar = null;
+function pedirBorrado(a) {
+  porBorrar = a;
+  $('confirmarNombre').textContent = a.nombre;
+  $('confirmar').showModal();
+  $('noBorrar').focus();
+}
+$('noBorrar').addEventListener('click', () => $('confirmar').close());
+$('siBorrar').addEventListener('click', async () => {
+  $('siBorrar').disabled = true;
+  try {
+    await api('archivos?id=' + encodeURIComponent(porBorrar.id), { method: 'DELETE' });
+    avisar('Archivo eliminado');
+  } catch (err) {
+    avisar('No se pudo eliminar: ' + err.message, true);
+  }
+  $('siBorrar').disabled = false;
+  $('confirmar').close();
+  if (leerSesion()) cargarLista();
+});
+
 $('buscar').addEventListener('input', pintarLista);
+$('orden').addEventListener('change', pintarLista);
 $('refrescar').addEventListener('click', cargarLista);
 
 // ---------- subida ----------
+
+function crearFila(nombre) {
+  const fila = crear('div', 'subida');
+  const cabecera = crear('div');
+  const estado = crear('span', '', 'En espera');
+  cabecera.append(crear('span', '', nombre), estado);
+  const riel = crear('div', 'riel');
+  const barra = crear('i');
+  riel.append(barra);
+  fila.append(cabecera, riel);
+  $('subidas').append(fila);
+  return {
+    avance(p) { barra.style.width = p + '%'; estado.textContent = p + '%'; },
+    fin(clase, texto) { fila.classList.add(clase); barra.style.width = '100%'; estado.textContent = texto; },
+  };
+}
 
 async function subirUno(archivo, fila) {
   const { url } = await api('subir', {
@@ -259,93 +424,54 @@ async function subirUno(archivo, fila) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ nombre: archivo.name, tamano: archivo.size }),
   });
-  return new Promise((resolve, reject) => {
+  await new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) {
-        const pct = Math.round((e.loaded / e.total) * 100);
-        fila.barra.style.width = pct + '%';
-        fila.estado.textContent = pct + '%';
-      }
-    };
-    xhr.onload = () => {
-      if (xhr.status === 200) resolve();
-      else reject(new Error('Error al subir (' + xhr.status + ')'));
-    };
-    xhr.onerror = () => reject(new Error('Error de conexión'));
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) fila.avance(Math.round(e.loaded / e.total * 100)); };
+    xhr.onload = () => xhr.status === 200 ? resolve() : reject(new Error('Error al subir (' + xhr.status + ')'));
+    xhr.onerror = () => reject(new Error('Se cortó la conexión'));
     xhr.send(archivo);
   });
 }
 
+let subiendo = 0;
 async function subirArchivos(lista) {
   const archivos = Array.from(lista);
   if (!archivos.length) return;
-  $('subidas').textContent = '';
-
-  for (const archivo of archivos) {
-    const fila = crearFilaSubida(archivo.name);
-    $('subidas').appendChild(fila.raiz);
-
-    if (archivo.size > LIMITE_MB * 1024 * 1024) {
-      fila.marcarError('Supera el límite de ' + LIMITE_MB + ' MB');
-      continue;
-    }
+  if (!subiendo) $('subidas').textContent = '';
+  $('subidas').classList.remove('oculto');
+  subiendo++;
+  const filas = archivos.map((a) => crearFila(a.name));
+  for (const [i, archivo] of archivos.entries()) {
+    if (archivo.size > LIMITE_MB * 1024 * 1024) { filas[i].fin('mal', 'Supera ' + LIMITE_MB + ' MB'); continue; }
     try {
-      await subirUno(archivo, fila);
-      fila.marcarOk();
+      await subirUno(archivo, filas[i]);
+      filas[i].fin('ok', 'Listo');
     } catch (err) {
-      fila.marcarError(err.message);
+      filas[i].fin('mal', err.message);
     }
+    if (!leerSesion()) break;
   }
-  cargarLista();
-}
-
-function crearFilaSubida(nombre) {
-  const raiz = document.createElement('div');
-  raiz.style.marginBottom = '10px';
-
-  const cabecera = document.createElement('div');
-  cabecera.className = 'fila';
-  const spanNombre = document.createElement('span');
-  spanNombre.textContent = nombre;
-  const estado = document.createElement('span');
-  estado.textContent = 'Subiendo...';
-  cabecera.append(spanNombre, estado);
-
-  const progreso = document.createElement('div');
-  progreso.className = 'progreso';
-  const barra = document.createElement('div');
-  progreso.appendChild(barra);
-
-  raiz.append(cabecera, progreso);
-
-  return {
-    raiz,
-    barra,
-    estado,
-    marcarOk() { estado.textContent = 'Listo'; barra.style.width = '100%'; },
-    marcarError(msg) { estado.textContent = msg; estado.className = 'error'; barra.style.background = '#dc2626'; barra.style.width = '100%'; },
-  };
+  subiendo--;
+  if (leerSesion()) cargarLista();
 }
 
 const zona = $('zona');
 zona.addEventListener('click', () => $('selector').click());
-zona.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('selector').click(); } });
+zona.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('selector').click(); }
+});
 $('selector').addEventListener('change', (e) => { subirArchivos(e.target.files); e.target.value = ''; });
-
-['dragenter', 'dragover'].forEach((ev) =>
-  zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.add('activa'); }));
-['dragleave', 'drop'].forEach((ev) =>
-  zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.remove('activa'); }));
+['dragenter', 'dragover'].forEach((ev) => zona.addEventListener(ev, () => zona.classList.add('activa')));
+['dragleave', 'drop'].forEach((ev) => zona.addEventListener(ev, () => zona.classList.remove('activa')));
 zona.addEventListener('drop', (e) => subirArchivos(e.dataTransfer.files));
-
-// Evita que soltar un archivo fuera de la zona abra el archivo en el navegador
+// Evita que soltar un archivo fuera de la zona lo abra en el navegador
 window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => e.preventDefault());
+window.addEventListener('beforeunload', (e) => { if (subiendo) e.preventDefault(); });
 
-iniciar();
+if (leerSesion()) mostrarPrincipal(); else pedirClave();
 </script>
 </body>
 </html>
